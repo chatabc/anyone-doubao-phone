@@ -20,6 +20,8 @@ import com.example.open_autoglm_android.service.AutoGLMAccessibilityService
 import com.example.open_autoglm_android.service.FloatingWindowService
 import com.example.open_autoglm_android.util.BitmapUtils
 import com.example.open_autoglm_android.util.DeviceUtils
+import com.example.open_autoglm_android.util.ChatMessageBus
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,7 +56,8 @@ data class ChatUiState(
     val conversations: List<Conversation> = emptyList(),
     val currentConversationId: String? = null,
     val currentConversationTitle: String? = null,
-    val isDrawerOpen: Boolean = false
+    val isDrawerOpen: Boolean = false,
+    val voiceModeEnabled: Boolean = false
 )
 
 data class StepTiming(
@@ -136,11 +139,144 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             
+            // 监听消息总线（用于显示语音模式的消息）
+            launch {
+                ChatMessageBus.messageEvents.collect { event ->
+                    handleMessageBusEvent(event)
+                }
+            }
+            
+            // 加载初始语音模式状态
+            launch {
+                val voiceModeEnabled = preferencesRepository.getVoiceModeEnabledSync()
+                _uiState.value = _uiState.value.copy(voiceModeEnabled = voiceModeEnabled)
+            }
+            
+            // 监听语音模式状态变化
+            launch {
+                preferencesRepository.voiceModeEnabled.collect { enabled ->
+                    _uiState.value = _uiState.value.copy(voiceModeEnabled = enabled)
+                }
+            }
+            
             // 如果没有对话，创建一个默认对话
             val initialConversations = conversationRepository.conversations.first()
             if (initialConversations.isEmpty()) {
                 conversationRepository.createConversation()
             }
+        }
+    }
+    
+    /**
+     * 处理来自消息总线的事件（语音模式的消息）
+     */
+    private suspend fun handleMessageBusEvent(event: ChatMessageBus.ChatMessageEvent) {
+        Log.d("ChatViewModel", "📨 收到消息总线事件：type=${event.type}, content=${event.content.take(50)}...")
+        
+        // 处理语音指令事件
+        if (event.type == ChatMessageBus.MessageEventType.VOICE_COMMAND) {
+            // 语音指令，需要执行操作，复用现有的发送消息逻辑
+            Log.d("ChatViewModel", "🔍 收到语音指令，调用 sendMessage 处理：${event.content}")
+            sendMessage(event.content)
+            return
+        }
+        
+        val chatMessage = ChatMessage(
+            id = "${System.currentTimeMillis()}_${event.type.name}_${(Math.random() * 1000).toInt()}",
+            role = event.role,
+            content = when (event.type) {
+                ChatMessageBus.MessageEventType.USER_VOICE_INPUT -> {
+                    // 用户语音输入，显示为 USER 角色
+                    // 直接显示内容，ChatScreen 会根据 role 自动区分用户和助手消息
+                    event.content
+                }
+                ChatMessageBus.MessageEventType.DOUBAO_REPLY -> {
+                    // 豆包回复，显示为 ASSISTANT 角色
+                    // 直接显示内容，ChatScreen 会根据 role 自动区分用户和助手消息
+                    event.content
+                }
+                ChatMessageBus.MessageEventType.AUTOGLM_ACTION -> {
+                    // AutoGLM 操作指令，显示操作摘要
+                    // thinking 和 action 会在消息中展开显示
+                    val actionSummary = try {
+                        val json = org.json.JSONObject(event.action ?: event.content)
+                        val action = json.optString("action", "")
+                        val app = json.optString("app", "")
+                        when {
+                            action == "Launch" && app.isNotEmpty() -> "启动应用：$app"
+                            action == "Tap" -> {
+                                val element = json.optJSONArray("element")
+                                if (element != null && element.length() >= 2) {
+                                    "点击：(${element.getInt(0)}, ${element.getInt(1)})"
+                                } else {
+                                    "点击操作"
+                                }
+                            }
+                            action == "Type" -> {
+                                val text = json.optString("text", "")
+                                if (text.isNotEmpty()) {
+                                    "输入文本：${text.take(20)}${if (text.length > 20) "..." else ""}"
+                                } else {
+                                    "输入文本"
+                                }
+                            }
+                            action == "Swipe" -> "滑动操作"
+                            action == "Back" -> "返回"
+                            action == "Home" -> "回到主页"
+                            action == "Wait" -> "等待"
+                            action.isNotEmpty() -> "执行：$action"
+                            else -> "执行操作"
+                        }
+                    } catch (e: Exception) {
+                        "执行操作"
+                    }
+                    "🤖 $actionSummary"
+                }
+                ChatMessageBus.MessageEventType.AUTOGLM_RESULT -> {
+                    // AutoGLM 执行结果，显示为 ASSISTANT 角色
+                    event.content
+                }
+                ChatMessageBus.MessageEventType.SYSTEM_INFO -> {
+                    // 系统信息，显示为 ASSISTANT 角色
+                    event.content
+                }
+            },
+            thinking = event.thinking,
+            action = if (event.type == ChatMessageBus.MessageEventType.AUTOGLM_ACTION) {
+                // 对于 AutoGLM 操作，action 字段应该包含完整的 JSON
+                event.action ?: event.content
+            } else null,
+            timestamp = System.currentTimeMillis()
+        )
+        
+        // 添加到消息列表
+        val currentMessages = _uiState.value.messages
+        _uiState.value = _uiState.value.copy(
+            messages = currentMessages + chatMessage
+        )
+        
+        Log.d("ChatViewModel", "✅ 消息已添加到对话记录，当前消息数：${_uiState.value.messages.size}")
+        
+        // 保存到数据库
+        saveCurrentMessages()
+    }
+    
+    /**
+     * 从 action JSON 中提取操作摘要
+     */
+    private fun extractActionSummary(actionJson: String): String? {
+        return try {
+            // 尝试解析 JSON 并提取 action 字段
+            val json = org.json.JSONObject(actionJson)
+            val action = json.optString("action", "")
+            if (action.isNotEmpty()) {
+                "执行操作：$action"
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            // 如果解析失败，返回 null
+            null
         }
     }
 
@@ -762,6 +898,25 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     
     fun clearTaskCompletedMessage() {
         _uiState.value = _uiState.value.copy(taskCompletedMessage = null)
+    }
+    
+    /**
+     * 切换语音模式
+     */
+    fun toggleVoiceMode(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.saveVoiceModeEnabled(enabled)
+            // UI 状态会通过 Flow 自动更新
+            
+            // 立即同步豆包连接状态（不等待 Flow 更新）
+            val accessibilityService = AutoGLMAccessibilityService.getInstance()
+            if (accessibilityService != null) {
+                Log.d("ChatViewModel", "🔄 立即同步豆包连接状态：enabled=$enabled")
+                accessibilityService.syncDoubaoConnection()
+            } else {
+                Log.w("ChatViewModel", "⚠️ 无障碍服务未运行，无法立即同步豆包连接")
+            }
+        }
     }
     
     /**

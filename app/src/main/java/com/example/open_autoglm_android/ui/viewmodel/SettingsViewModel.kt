@@ -28,7 +28,14 @@ data class SettingsUiState(
     val imageCompressionLevel: Int = 50,
     val isLoading: Boolean = false,
     val saveSuccess: Boolean? = null,
-    val error: String? = null
+    val error: String? = null,
+    // 豆包实时对话配置
+    val doubaoAppId: String = "",
+    val doubaoAppKey: String = "",
+    val doubaoToken: String = "",
+    val doubaoResourceId: String = "volc.speech.dialog",
+    val doubaoUid: String = "auto_glm_user",
+    val doubaoContextModeEnabled: Boolean = false  // 上下文模式是否启用
 )
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
@@ -80,6 +87,38 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             preferencesRepository.imageCompressionLevel.collect { level ->
                 _uiState.value = _uiState.value.copy(imageCompressionLevel = level)
+            }
+        }
+        // 加载豆包实时对话配置
+        viewModelScope.launch {
+            preferencesRepository.doubaoAppId.collect { appId ->
+                _uiState.value = _uiState.value.copy(doubaoAppId = appId ?: "")
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.doubaoAppKey.collect { appKey ->
+                _uiState.value = _uiState.value.copy(doubaoAppKey = appKey ?: "")
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.doubaoToken.collect { token ->
+                _uiState.value = _uiState.value.copy(doubaoToken = token ?: "")
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.doubaoResourceId.collect { resourceId ->
+                _uiState.value = _uiState.value.copy(doubaoResourceId = resourceId ?: "volc.speech.dialog")
+            }
+        }
+        viewModelScope.launch {
+            preferencesRepository.doubaoUid.collect { uid ->
+                _uiState.value = _uiState.value.copy(doubaoUid = uid ?: "auto_glm_user")
+            }
+        }
+        // 加载上下文模式设置
+        viewModelScope.launch {
+            preferencesRepository.doubaoContextModeEnabled.collect { enabled ->
+                _uiState.value = _uiState.value.copy(doubaoContextModeEnabled = enabled)
             }
         }
     }
@@ -169,6 +208,49 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(isLoading = false, error = "保存失败: ${e.message}")
             }
+        }
+    }
+
+    fun updateDoubaoAppId(appId: String) {
+        _uiState.value = _uiState.value.copy(doubaoAppId = appId)
+    }
+
+    fun updateDoubaoAppKey(appKey: String) {
+        _uiState.value = _uiState.value.copy(doubaoAppKey = appKey)
+    }
+
+    fun updateDoubaoToken(token: String) {
+        _uiState.value = _uiState.value.copy(doubaoToken = token)
+    }
+
+    fun updateDoubaoResourceId(resourceId: String) {
+        _uiState.value = _uiState.value.copy(doubaoResourceId = resourceId)
+    }
+
+    fun updateDoubaoUid(uid: String) {
+        _uiState.value = _uiState.value.copy(doubaoUid = uid)
+    }
+
+    fun saveDoubaoSettings() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null, saveSuccess = false)
+            try {
+                preferencesRepository.saveDoubaoAppId(_uiState.value.doubaoAppId)
+                preferencesRepository.saveDoubaoAppKey(_uiState.value.doubaoAppKey)
+                preferencesRepository.saveDoubaoToken(_uiState.value.doubaoToken)
+                preferencesRepository.saveDoubaoResourceId(_uiState.value.doubaoResourceId)
+                preferencesRepository.saveDoubaoUid(_uiState.value.doubaoUid)
+                _uiState.value = _uiState.value.copy(isLoading = false, saveSuccess = true)
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(isLoading = false, error = "保存豆包配置失败: ${e.message}")
+            }
+        }
+    }
+    
+    fun setDoubaoContextModeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.saveDoubaoContextModeEnabled(enabled)
+            _uiState.value = _uiState.value.copy(doubaoContextModeEnabled = enabled)
         }
     }
     

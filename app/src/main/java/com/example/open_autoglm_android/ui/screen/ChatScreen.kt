@@ -18,11 +18,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.example.open_autoglm_android.util.AccessibilityServiceHelper
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +59,9 @@ fun ChatScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     var userInput by remember { mutableStateOf("") }
+    
+    // 从 ViewModel 获取语音模式状态
+    val isVoiceMode = uiState.voiceModeEnabled
 
     // 图片预览状态
     var previewImageIndex by remember { mutableStateOf<Int?>(null) }
@@ -190,12 +196,66 @@ fun ChatScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // 语音模式切换按键
+                IconButton(
+                    onClick = {
+                        val isAccessibilityEnabled = AccessibilityServiceHelper.isAccessibilityServiceEnabled(context)
+                        val isServiceRunning = AccessibilityServiceHelper.isServiceRunning()
+                        val voiceModeAvailable = isAccessibilityEnabled && isServiceRunning
+                        
+                        if (!isVoiceMode) {
+                            // 尝试启用语音模式
+                            if (voiceModeAvailable) {
+                                viewModel.toggleVoiceMode(true)
+                                Toast.makeText(
+                                    context,
+                                    "✅ 语音模式已启用！现在可以通过语音与豆包实时对话，豆包会自动分析您的需求并执行任务。",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "⚠️ 请先启用无障碍服务以使用语音功能。正在打开设置...",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                // 延迟打开设置页面，让用户看到 Toast
+                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                    AccessibilityServiceHelper.openAccessibilitySettings(context)
+                                }, 500)
+                            }
+                        } else {
+                            // 禁用语音模式
+                            viewModel.toggleVoiceMode(false)
+                            Toast.makeText(
+                                context,
+                                "已切换到文本模式",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    val isAccessibilityEnabled = AccessibilityServiceHelper.isAccessibilityServiceEnabled(context)
+                    val isServiceRunning = AccessibilityServiceHelper.isServiceRunning()
+                    val voiceModeAvailable = isAccessibilityEnabled && isServiceRunning
+                    
+                    Icon(
+                        imageVector = if (isVoiceMode && voiceModeAvailable) Icons.Default.Mic else Icons.Default.MicOff,
+                        contentDescription = if (isVoiceMode && voiceModeAvailable) "语音模式（已启用）" else "语音模式（未启用）",
+                        tint = when {
+                            isVoiceMode && voiceModeAvailable -> MaterialTheme.colorScheme.primary
+                            !voiceModeAvailable -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                            else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        }
+                    )
+                }
+                
                 OutlinedTextField(
                     value = userInput,
                     onValueChange = { userInput = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("输入任务描述...") },
-                    enabled = !uiState.isLoading,
+                    placeholder = { Text(if (isVoiceMode) "语音模式：通过无障碍服务使用语音..." else "输入任务描述...") },
+                    enabled = !uiState.isLoading && !isVoiceMode,
                     maxLines = 3
                 )
 
@@ -236,10 +296,18 @@ fun ChatScreen(
                     // 非加载中显示发送按钮
                     Button(
                         onClick = {
-                            viewModel.sendMessage(userInput)
-                            userInput = ""
+                            if (isVoiceMode) {
+                                Toast.makeText(
+                                    context,
+                                    "语音模式已启用，请通过无障碍服务使用语音功能",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
+                                viewModel.sendMessage(userInput)
+                                userInput = ""
+                            }
                         },
-                        enabled = userInput.isNotBlank()
+                        enabled = !isVoiceMode && userInput.isNotBlank()
                     ) { Text("发送") }
                 }
             }

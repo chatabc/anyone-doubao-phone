@@ -28,7 +28,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "app_database"
                 )
-                    .fallbackToDestructiveMigration(false) // 数据库版本更新时使用破坏性迁移
+                    .fallbackToDestructiveMigration() // 数据库版本更新时使用破坏性迁移
                     .build()
                 INSTANCE = instance
                 instance

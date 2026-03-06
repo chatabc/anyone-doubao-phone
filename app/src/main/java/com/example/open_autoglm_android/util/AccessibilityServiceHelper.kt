@@ -108,5 +108,31 @@ object AccessibilityServiceHelper {
             serviceInfo.resolveInfo.serviceInfo.name == serviceName
         }
     }
+    
+    /**
+     * 检查无障碍服务是否有截图能力（Android 11+）
+     */
+    fun hasScreenshotCapability(context: Context): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            val serviceInfo = getServiceInfo(context) ?: return false
+            val capabilities = serviceInfo.capabilities
+            return (capabilities and AccessibilityServiceInfo.CAPABILITY_CAN_TAKE_SCREENSHOT) != 0
+        }
+        return false
+    }
+    
+    /**
+     * 打开无障碍设置页面
+     */
+    fun openAccessibilitySettings(context: Context) {
+        try {
+            val intent = android.content.Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            android.util.Log.e("AccessibilityServiceHelper", "无法打开无障碍设置页面：${e.message}")
+        }
+    }
 }
 

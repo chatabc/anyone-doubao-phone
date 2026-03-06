@@ -392,6 +392,128 @@ fun SettingsScreen(
                 }
             }
 
+            Divider()
+
+            // 豆包实时对话配置
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = "豆包实时对话配置",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    var expanded by remember { mutableStateOf(false) }
+
+                    OutlinedTextField(
+                        value = uiState.doubaoAppId,
+                        onValueChange = { viewModel.updateDoubaoAppId(it) },
+                        label = { Text("App ID") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = expanded
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = uiState.doubaoAppKey,
+                        onValueChange = { viewModel.updateDoubaoAppKey(it) },
+                        label = { Text("App Key") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = expanded
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = uiState.doubaoToken,
+                        onValueChange = { viewModel.updateDoubaoToken(it) },
+                        label = { Text("Token") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = expanded
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = uiState.doubaoResourceId,
+                        onValueChange = { viewModel.updateDoubaoResourceId(it) },
+                        label = { Text("Resource ID") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = expanded
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = uiState.doubaoUid,
+                        onValueChange = { viewModel.updateDoubaoUid(it) },
+                        label = { Text("UID") },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = expanded
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // 上下文模式开关
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "上下文模式",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = "开启后，豆包会记住最近20轮对话内容，提升对话连贯性",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = uiState.doubaoContextModeEnabled,
+                            onCheckedChange = { viewModel.setDoubaoContextModeEnabled(it) }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (!expanded) {
+                            Button(
+                                onClick = { expanded = true },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("编辑配置")
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    viewModel.saveDoubaoSettings()
+                                    expanded = false
+                                },
+                                modifier = Modifier.weight(1f),
+                                enabled = !uiState.isLoading
+                            ) {
+                                Text(if (uiState.isLoading) "保存中..." else "保存")
+                            }
+                            OutlinedButton(
+                                onClick = { expanded = false },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("取消")
+                            }
+                        }
+                    }
+                }
+            }
+
             uiState.saveSuccess?.let {
                 if (it) {
                     Card(

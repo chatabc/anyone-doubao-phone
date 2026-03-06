@@ -265,6 +265,73 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
             return """{"_metadata": "do", "action": "Launch", "app": "${launchMatch.groupValues[1].trim()}"}"""
         }
 
+        // 处理格式错误的情况：如 [{'Tap", element=[879,847]) 或 ['Tap", element=[879,847])
+        // 匹配模式：[{'ActionName", element=[x,y]) 或 ['ActionName", element=[x,y])
+        val malformedArrayPattern = Regex(
+            """\[\s*['"]\s*([^'",\]]+)\s*["']\s*,\s*element\s*=\s*\[([^\]]+)\]\s*\)?""",
+            RegexOption.IGNORE_CASE
+        )
+        val malformedMatch = malformedArrayPattern.find(text)
+        if (malformedMatch != null) {
+            val actionName = malformedMatch.groupValues[1].trim()
+            val elementStr = malformedMatch.groupValues[2].trim()
+            Log.d("ActionExecutor", "修复格式错误：识别到动作 $actionName，元素 $elementStr")
+            return """{"_metadata": "do", "action": "$actionName", "element": [$elementStr]}"""
+        }
+
+        // 处理格式错误的情况：如 [{'Type", text="ciallo") 或 ['Type", text="ciallo")
+        // 匹配模式：[{'ActionName", text="value") 或 ['ActionName", text="value")
+        val malformedTextPattern = Regex(
+            """\[\s*['"]\s*([^'",\]]+)\s*["']\s*,\s*text\s*=\s*["']([^"']+)["']\s*\)?""",
+            RegexOption.IGNORE_CASE
+        )
+        val malformedTextMatch = malformedTextPattern.find(text)
+        if (malformedTextMatch != null) {
+            val actionName = malformedTextMatch.groupValues[1].trim()
+            val textValue = malformedTextMatch.groupValues[2].trim()
+            Log.d("ActionExecutor", "修复格式错误（text参数）：识别到动作 $actionName，文本 $textValue")
+            return """{"_metadata": "do", "action": "$actionName", "text": "$textValue"}"""
+        }
+
+        // 处理缺少 action= 的情况：如 Tap, element=[879,847] 或 Tap element=[879,847]
+        val missingActionPattern = Regex(
+            """(Tap|Swipe|Type|Launch|Back|Home|LongPress|DoubleTap)\s*[,，]?\s*element\s*=\s*\[([^\]]+)\]""",
+            RegexOption.IGNORE_CASE
+        )
+        val missingActionMatch = missingActionPattern.find(text)
+        if (missingActionMatch != null) {
+            val actionName = missingActionMatch.groupValues[1].trim()
+            val elementStr = missingActionMatch.groupValues[2].trim()
+            Log.d("ActionExecutor", "修复缺少 action= 的格式：识别到动作 $actionName，元素 $elementStr")
+            return """{"_metadata": "do", "action": "$actionName", "element": [$elementStr]}"""
+        }
+
+        // 处理缺少 action= 的情况：如 Type, text="ciallo" 或 Type text="ciallo"
+        val missingActionTextPattern = Regex(
+            """(Type|Tap|Swipe|Launch|Back|Home|LongPress|DoubleTap)\s*[,，]?\s*text\s*=\s*["']([^"']+)["']""",
+            RegexOption.IGNORE_CASE
+        )
+        val missingActionTextMatch = missingActionTextPattern.find(text)
+        if (missingActionTextMatch != null) {
+            val actionName = missingActionTextMatch.groupValues[1].trim()
+            val textValue = missingActionTextMatch.groupValues[2].trim()
+            Log.d("ActionExecutor", "修复缺少 action= 的格式（text参数）：识别到动作 $actionName，文本 $textValue")
+            return """{"_metadata": "do", "action": "$actionName", "text": "$textValue"}"""
+        }
+
+        // 处理更简单的格式：如 ['Tap", element=[879,847]) 或 ['Tap", element=[879,847]
+        val simpleMalformedPattern = Regex(
+            """\[\s*['"]\s*([^'",\]]+)\s*["']\s*,\s*element\s*=\s*\[([^\]]+)\]""",
+            RegexOption.IGNORE_CASE
+        )
+        val simpleMatch = simpleMalformedPattern.find(text)
+        if (simpleMatch != null) {
+            val actionName = simpleMatch.groupValues[1].trim()
+            val elementStr = simpleMatch.groupValues[2].trim()
+            Log.d("ActionExecutor", "修复简单格式错误：识别到动作 $actionName，元素 $elementStr")
+            return """{"_metadata": "do", "action": "$actionName", "element": [$elementStr]}"""
+        }
+
         return ""
     }
 
@@ -284,8 +351,10 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
         screenWidth: Int,
         screenHeight: Int
     ): ExecuteResult {
+        // 隐藏悬浮窗，避免遮挡点击区域
         FloatingWindowService.getInstance()?.setVisibility(false)
-        delay(100)
+        // 增加延迟，确保悬浮窗完全隐藏后再执行手势（增加到300ms以提高可靠性）
+        delay(300)
         val result = try {
             when (action.lowercase()) {
                 "launch" -> launchApp(actionObj)
@@ -300,6 +369,8 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
                 else -> ExecuteResult(success = false, message = "不支持的操作: $action")
             }
         } finally {
+            // 增加延迟，确保手势执行完成后再显示悬浮窗
+            delay(100)
             FloatingWindowService.getInstance()?.setVisibility(true)
         }
         return result
@@ -361,11 +432,64 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
                         array[1].asFloat
                     ), screenWidth, screenHeight
                 )
-                service.tap(absoluteX, absoluteY)
+                Log.d("ActionExecutor", "准备执行点击：相对坐标 [${array[0].asFloat}, ${array[1].asFloat}] -> 绝对坐标 ($absoluteX, $absoluteY)")
+                
+                // 验证坐标是否在屏幕范围内
+                if (absoluteX < 0 || absoluteX > screenWidth || absoluteY < 0 || absoluteY > screenHeight) {
+                    Log.w("ActionExecutor", "⚠️ 坐标超出屏幕范围：($absoluteX, $absoluteY)，屏幕尺寸：($screenWidth, $screenHeight)")
+                    return ExecuteResult(
+                        success = false,
+                        message = "坐标超出屏幕范围：($absoluteX, $absoluteY)",
+                        actionDetail = ActionDetail("tap", x1 = absoluteX, y1 = absoluteY)
+                    )
+                }
+                
+                // 优先使用 Shizuku 执行点击（在 ColorOS 上更可靠）
+                var tapSuccess = false
+                
+                // 方案1：优先尝试 Shizuku（ColorOS 上更稳定）
+                if (com.example.open_autoglm_android.util.ShizukuInputHelper.isAvailable()) {
+                    try {
+                        val shizukuStatus = com.example.open_autoglm_android.util.ShizukuInputHelper.getStatusInfo()
+                        Log.d("ActionExecutor", "📱 优先使用 Shizuku 执行点击：($absoluteX, $absoluteY)")
+                        Log.d("ActionExecutor", "📋 Shizuku 状态：$shizukuStatus")
+                        
+                        tapSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.tap(absoluteX, absoluteY)
+                        if (tapSuccess) {
+                            Log.d("ActionExecutor", "✅ [Shizuku] 点击命令执行成功")
+                        } else {
+                            Log.w("ActionExecutor", "⚠️ [Shizuku] 点击失败，尝试无障碍手势备用方案...")
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ActionExecutor", "❌ [Shizuku] 执行异常：${e.message}，尝试无障碍手势备用方案...", e)
+                    }
+                } else {
+                    Log.d("ActionExecutor", "📋 Shizuku 不可用，尝试无障碍手势备用方案...")
+                }
+                
+                // 方案2：如果 Shizuku 失败或不可用，使用无障碍手势作为备用方案
+                if (!tapSuccess) {
+                    Log.d("ActionExecutor", "📱 使用无障碍手势执行点击：($absoluteX, $absoluteY)")
+                    tapSuccess = service.tap(absoluteX, absoluteY)
+                    
+                    if (tapSuccess) {
+                        Log.d("ActionExecutor", "✅ 无障碍手势已调度，等待执行完成...")
+                    } else {
+                        Log.w("ActionExecutor", "❌ 无障碍手势调度也失败")
+                    }
+                }
+                
+                // 增加延迟，等待手势执行完成并给UI时间响应
+                // 手势执行是异步的，需要等待其完成
                 delay(500)
+                Log.d("ActionExecutor", "点击延迟完成，返回结果")
                 return ExecuteResult(
-                    success = true,
-                    message = "已点击坐标: ($absoluteX, $absoluteY)",
+                    success = tapSuccess,
+                    message = if (tapSuccess) {
+                        "已点击坐标: ($absoluteX, $absoluteY)"
+                    } else {
+                        "点击失败：无障碍手势和 Shizuku 备用方案均失败，请检查无障碍服务或 Shizuku 是否已启用"
+                    },
                     actionDetail = ActionDetail("tap", x1 = absoluteX, y1 = absoluteY)
                 )
             }
@@ -399,40 +523,245 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
             message = "Type 操作缺少 text 参数"
         )
 
-        // 如果是 IME 模式且已启用，直接尝试输入，不需要找输入框
-        if (service.currentInputMode == InputMode.IME && MyInputMethodService.isEnabled()) {
-            val success = MyInputMethodService.typeText(text)
-            if (success) {
+        var typeSuccess = false
+
+        // 方案1：优先使用 Shizuku 输入（最可靠）
+        if (com.example.open_autoglm_android.util.ShizukuInputHelper.isAvailable()) {
+            try {
+                val shizukuStatus = com.example.open_autoglm_android.util.ShizukuInputHelper.getStatusInfo()
+                Log.d("ActionExecutor", "📱 优先使用 Shizuku 输入文本：$text")
+                Log.d("ActionExecutor", "📋 Shizuku 状态：$shizukuStatus")
+                
+                typeSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.inputText(text)
+                if (typeSuccess) {
+                    delay(500)
+                    Log.d("ActionExecutor", "✅ [Shizuku] 文本输入成功")
+                    return ExecuteResult(
+                        success = true,
+                        actionDetail = ActionDetail("type", text = text)
+                    )
+                } else {
+                    Log.w("ActionExecutor", "⚠️ [Shizuku] input text 命令失败，尝试 Shizuku 粘贴模式...")
+                }
+            } catch (e: Exception) {
+                Log.e("ActionExecutor", "❌ [Shizuku] input text 异常：${e.message}，尝试 Shizuku 粘贴模式...", e)
+            }
+            
+            // 方案2：如果 Shizuku input text 失败，尝试 Shizuku 粘贴模式
+            if (!typeSuccess) {
+                try {
+                    val clipboard = service.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("auto_glm", text))
+                    Log.d("ActionExecutor", "📋 已复制文本到剪贴板，尝试使用 Shizuku 模拟粘贴...")
+                    delay(300)
+                    
+                    val pasteSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.keyEvent(279) // KEYCODE_PASTE
+                    if (pasteSuccess) {
+                        delay(500)
+                        Log.d("ActionExecutor", "✅ [Shizuku] 使用粘贴模式输入成功")
+                        return ExecuteResult(
+                            success = true,
+                            actionDetail = ActionDetail("type", text = text)
+                        )
+                    } else {
+                        Log.w("ActionExecutor", "⚠️ [Shizuku] 粘贴模式也失败，尝试其他方案...")
+                    }
+                } catch (e: Exception) {
+                    Log.e("ActionExecutor", "❌ [Shizuku] 粘贴模式异常：${e.message}，尝试其他方案...", e)
+                }
+            }
+        } else {
+            Log.d("ActionExecutor", "📋 Shizuku 不可用，尝试其他方案...")
+        }
+
+        // 方案3：如果 Shizuku 都失败，尝试使用 IME 模式
+        if (!typeSuccess && MyInputMethodService.isEnabled()) {
+            Log.d("ActionExecutor", "📱 使用 IME 模式输入文本：$text")
+            typeSuccess = MyInputMethodService.typeText(text)
+            if (typeSuccess) {
                 delay(500)
+                Log.d("ActionExecutor", "✅ IME 输入成功")
                 return ExecuteResult(
                     success = true,
                     actionDetail = ActionDetail("type", text = text)
                 )
             }
-            Log.w("ActionExecutor", "IME 直接输入失败，尝试寻找输入框")
+            Log.w("ActionExecutor", "⚠️ IME 输入失败，尝试无障碍服务备用方案...")
         }
 
-        val root = service.getRootNode() ?: return ExecuteResult(
-            success = false,
-            message = "无法获取根节点"
-        )
-        val inputNode = findEditableNode(root)
-        if (inputNode != null) {
-            val rect = android.graphics.Rect()
-            inputNode.getBoundsInScreen(rect)
-            val x = rect.centerX().toFloat()
-            val y = rect.centerY().toFloat()
-            val success = service.setText(inputNode, text)
-            inputNode.recycle()
-            delay(500)
-            root.recycle()
-            return ExecuteResult(
-                success = success,
-                actionDetail = ActionDetail("type", x1 = x, y1 = y, text = text)
-            )
+        // 方案3：使用无障碍服务输入（需要找到输入框）
+        if (!typeSuccess) {
+            Log.d("ActionExecutor", "📱 使用无障碍服务输入文本：$text")
+            
+            // 在 ColorOS 上，可能需要等待根节点（增加等待时间到 5000ms）
+            var root = if (AutoGLMAccessibilityService.isColorOSSystem()) {
+                Log.d("ActionExecutor", "⏳ ColorOS 系统：等待有效根节点...")
+                service.waitForValidRootNode(5000)
+            } else {
+                service.getRootNode()
+            }
+            
+            // 如果等待根节点超时，尝试使用 Shizuku 点击屏幕底部中间区域（通常是输入框位置）来激活输入框
+            var clickedInputArea = false
+            if (root == null && AutoGLMAccessibilityService.isColorOSSystem() && com.example.open_autoglm_android.util.ShizukuInputHelper.isAvailable()) {
+                Log.d("ActionExecutor", "⚠️ 等待根节点超时，尝试使用 Shizuku 点击输入框区域激活...")
+                val displayMetrics = service.resources.displayMetrics
+                val screenWidth = displayMetrics.widthPixels
+                val screenHeight = displayMetrics.heightPixels
+                // 点击屏幕底部中间区域（通常是输入框位置）
+                val inputAreaX = screenWidth / 2
+                val inputAreaY = (screenHeight * 0.85).toInt() // 屏幕底部 85% 位置
+                try {
+                    clickedInputArea = com.example.open_autoglm_android.util.ShizukuInputHelper.tap(inputAreaX.toFloat(), inputAreaY.toFloat())
+                    if (clickedInputArea) {
+                        Log.d("ActionExecutor", "✅ 已点击输入框区域，等待激活...")
+                        delay(1000) // 等待输入框激活（增加等待时间）
+                        // 再次尝试获取根节点（缩短等待时间）
+                        root = service.waitForValidRootNode(2000)
+                    }
+                } catch (e: Exception) {
+                    Log.w("ActionExecutor", "⚠️ Shizuku 点击输入框区域失败：${e.message}")
+                }
+            }
+            
+            if (root == null) {
+                Log.w("ActionExecutor", "❌ 无法获取根节点，尝试使用备用输入方案...")
+                
+                // 备用方案1：优先尝试 Shizuku 输入（可能输入框现在已经激活了）
+                if (com.example.open_autoglm_android.util.ShizukuInputHelper.isAvailable()) {
+                    try {
+                        Log.d("ActionExecutor", "🔄 尝试使用 Shizuku 输入文本（输入框可能已激活）...")
+                        typeSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.inputText(text)
+                        if (typeSuccess) {
+                            delay(500)
+                            Log.d("ActionExecutor", "✅ [Shizuku] 文本输入成功（备用方案）")
+                            return ExecuteResult(
+                                success = true,
+                                actionDetail = ActionDetail("type", text = text)
+                            )
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ActionExecutor", "❌ [Shizuku] 备用输入失败：${e.message}")
+                    }
+                    
+                    // 备用方案2：如果 Shizuku input text 失败，尝试 Shizuku 粘贴模式
+                    if (!typeSuccess) {
+                        try {
+                            val clipboard = service.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("auto_glm", text))
+                            Log.d("ActionExecutor", "📋 已复制文本到剪贴板，尝试使用 Shizuku 模拟粘贴...")
+                            delay(300)
+                            
+                            val pasteSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.keyEvent(279) // KEYCODE_PASTE
+                            if (pasteSuccess) {
+                                delay(500)
+                                Log.d("ActionExecutor", "✅ [Shizuku] 使用粘贴模式输入成功（备用方案）")
+                                return ExecuteResult(
+                                    success = true,
+                                    actionDetail = ActionDetail("type", text = text)
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.e("ActionExecutor", "❌ [Shizuku] 粘贴模式失败：${e.message}")
+                        }
+                    }
+                }
+                
+                // 备用方案3：如果 Shizuku 都失败，尝试使用 IME 输入（如果已启用）
+                if (!typeSuccess && clickedInputArea && MyInputMethodService.isEnabled()) {
+                    Log.d("ActionExecutor", "🔄 尝试使用 IME 输入（输入框可能已激活）...")
+                    typeSuccess = MyInputMethodService.typeText(text)
+                    if (typeSuccess) {
+                        delay(500)
+                        Log.d("ActionExecutor", "✅ IME 输入成功（备用方案）")
+                        return ExecuteResult(
+                            success = true,
+                            actionDetail = ActionDetail("type", text = text)
+                        )
+                    }
+                }
+                
+                return ExecuteResult(
+                    success = false,
+                    message = "无法获取根节点（ColorOS 系统可能需要更多时间加载）"
+                )
+            }
+            
+            val inputNode = findEditableNode(root)
+            if (inputNode != null) {
+                val rect = android.graphics.Rect()
+                inputNode.getBoundsInScreen(rect)
+                val x = rect.centerX().toFloat()
+                val y = rect.centerY().toFloat()
+                
+                // 如果输入模式不是 SET_TEXT，需要先点击输入框激活，然后等待
+                // setText 内部会处理点击，但我们这里需要额外等待以确保点击完成
+                delay(300)  // 等待输入框激活
+                
+                typeSuccess = service.setText(inputNode, text)
+                inputNode.recycle()
+                delay(500)  // 等待文本输入完成
+                root.recycle()
+                
+                if (typeSuccess) {
+                    Log.d("ActionExecutor", "✅ 无障碍服务输入成功")
+                    return ExecuteResult(
+                        success = true,
+                        actionDetail = ActionDetail("type", x1 = x, y1 = y, text = text)
+                    )
+                } else {
+                    Log.w("ActionExecutor", "❌ 无障碍服务输入失败")
+                }
+            } else {
+                root.recycle()
+                Log.w("ActionExecutor", "❌ 找不到输入框，尝试使用备用输入方案...")
+                
+                // 备用方案1：优先尝试 Shizuku 输入
+                if (com.example.open_autoglm_android.util.ShizukuInputHelper.isAvailable()) {
+                    try {
+                        Log.d("ActionExecutor", "🔄 尝试使用 Shizuku 输入文本（找不到输入框）...")
+                        typeSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.inputText(text)
+                        if (typeSuccess) {
+                            delay(500)
+                            Log.d("ActionExecutor", "✅ [Shizuku] 文本输入成功（备用方案）")
+                            return ExecuteResult(
+                                success = true,
+                                actionDetail = ActionDetail("type", text = text)
+                            )
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ActionExecutor", "❌ [Shizuku] 备用输入失败：${e.message}")
+                    }
+                    
+                    // 备用方案2：如果 Shizuku input text 失败，尝试 Shizuku 粘贴模式
+                    if (!typeSuccess) {
+                        try {
+                            val clipboard = service.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("auto_glm", text))
+                            Log.d("ActionExecutor", "📋 已复制文本到剪贴板，尝试使用 Shizuku 模拟粘贴...")
+                            delay(300)
+                            
+                            val pasteSuccess = com.example.open_autoglm_android.util.ShizukuInputHelper.keyEvent(279) // KEYCODE_PASTE
+                            if (pasteSuccess) {
+                                delay(500)
+                                Log.d("ActionExecutor", "✅ [Shizuku] 使用粘贴模式输入成功（备用方案）")
+                                return ExecuteResult(
+                                    success = true,
+                                    actionDetail = ActionDetail("type", text = text)
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.e("ActionExecutor", "❌ [Shizuku] 粘贴模式失败：${e.message}")
+                        }
+                    }
+                }
+            }
         }
-        root.recycle()
-        return ExecuteResult(success = false, message = "找不到输入框")
+        
+        return ExecuteResult(
+            success = false,
+            message = "文本输入失败：Shizuku、IME 和无障碍服务均失败"
+        )
     }
 
     private suspend fun swipe(
@@ -456,11 +785,15 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
             screenWidth,
             screenHeight
         )
-        service.swipe(startX, startY, endX, endY)
+        val swipeSuccess = service.swipe(startX, startY, endX, endY)
+        if (!swipeSuccess) {
+            Log.w("ActionExecutor", "⚠️ 滑动手势调度失败：($startX, $startY) -> ($endX, $endY)")
+        }
+        // 增加延迟，等待手势执行完成（手势持续时间为300ms，加上额外缓冲）
         delay(500)
         return ExecuteResult(
-            success = true,
-            message = "已滑动从 ($startX, $startY) 到 ($endX, $endY)",
+            success = swipeSuccess,
+            message = if (swipeSuccess) "已滑动从 ($startX, $startY) 到 ($endX, $endY)" else "滑动手势调度失败",
             actionDetail = ActionDetail("swipe", x1 = startX, y1 = startY, x2 = endX, y2 = endY)
         )
     }
@@ -492,11 +825,15 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
             screenWidth,
             screenHeight
         )
-        service.longPress(x, y)
-        delay(800)
+        val longPressSuccess = service.longPress(x, y)
+        if (!longPressSuccess) {
+            Log.w("ActionExecutor", "⚠️ 长按手势调度失败：($x, $y)")
+        }
+        // 增加延迟，等待手势执行完成（手势持续时间为800ms，加上额外缓冲）
+        delay(1000)
         return ExecuteResult(
-            success = true,
-            message = "已长按坐标: ($x, $y)",
+            success = longPressSuccess,
+            message = if (longPressSuccess) "已长按坐标: ($x, $y)" else "长按手势调度失败",
             actionDetail = ActionDetail("longpress", x1 = x, y1 = y)
         )
     }
@@ -516,13 +853,20 @@ class ActionExecutor(private val service: AutoGLMAccessibilityService) {
             screenWidth,
             screenHeight
         )
-        service.tap(x, y)
-        delay(100)
-        service.tap(x, y)
-        delay(500)
+        val firstTapSuccess = service.tap(x, y)
+        if (!firstTapSuccess) {
+            Log.w("ActionExecutor", "⚠️ 第一次点击手势调度失败：($x, $y)")
+        }
+        delay(150)  // 等待第一次点击完成
+        val secondTapSuccess = service.tap(x, y)
+        if (!secondTapSuccess) {
+            Log.w("ActionExecutor", "⚠️ 第二次点击手势调度失败：($x, $y)")
+        }
+        delay(200)  // 等待第二次点击完成
+        val overallSuccess = firstTapSuccess && secondTapSuccess
         return ExecuteResult(
-            success = true,
-            message = "已双击坐标: ($x, $y)",
+            success = overallSuccess,
+            message = if (overallSuccess) "已双击坐标: ($x, $y)" else "双击手势调度失败",
             actionDetail = ActionDetail("doubletap", x1 = x, y1 = y)
         )
     }

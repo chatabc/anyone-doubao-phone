@@ -1,25 +1,30 @@
 [versions]
-agp = "8.11.2"
-kotlin = "2.0.21"
-ksp = "2.0.21-1.0.27"
-coreKtx = "1.17.0"
+# 关键修改1：AGP版本改为8.4.0（完全兼容Gradle 8.13，稳定版）
+agp = "8.4.0"
+# 关键修改2：Kotlin版本改为1.9.20（稳定版，与AGP 8.4.0、Compose完美兼容）
+kotlin = "1.9.20"
+# KSP版本需与Kotlin版本严格对应（Kotlin 1.9.20 对应 KSP 1.9.20-1.0.14）
+ksp = "1.9.20-1.0.14"
+# 其他版本保持不变（无需修改）
+coreKtx = "1.12.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
-lifecycleRuntimeKtx = "2.9.4"
-activityCompose = "1.11.0"
-composeBom = "2024.09.00"
+lifecycleRuntimeKtx = "2.6.2"
+activityCompose = "1.8.2"
+composeBom = "2023.10.01"
+composeCompiler = "1.5.4"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
 gson = "2.10.1"
 datastore = "1.1.1"
 navigationCompose = "2.8.4"
-viewmodelCompose = "2.9.4"
+viewmodelCompose = "2.6.2"
 coroutines = "1.9.0"
 coil = "2.7.0"
 shizuku = "13.1.5"
 desugar_jdk_libs = "2.1.5"
-room = "2.8.4"
+room = "2.6.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -52,9 +57,10 @@ desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", ver
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+#kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
