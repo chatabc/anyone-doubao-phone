@@ -190,6 +190,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     // 直接显示内容，ChatScreen 会根据 role 自动区分用户和助手消息
                     event.content
                 }
+                ChatMessageBus.MessageEventType.VOICE_COMMAND -> {
+                    // 语音指令，显示为 USER 角色
+                    event.content
+                }
                 ChatMessageBus.MessageEventType.DOUBAO_REPLY -> {
                     // 豆包回复，显示为 ASSISTANT 角色
                     // 直接显示内容，ChatScreen 会根据 role 自动区分用户和助手消息

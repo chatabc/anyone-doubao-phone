@@ -1,0 +1,504 @@
+﻿Initialized native services in: C:\Users\Administrator\.gradle\native
+Initialized jansi services in: C:\Users\Administrator\.gradle\native
+Found daemon DaemonInfo{pid=22772, address=[e97a1049-797a-49e2-be2d-a9a0d57a980e port:65483, addresses:[/127.0.0.1]], state=Idle, lastBusy=1769429665782, context=DefaultDaemonContext[uid=7127ca8f-a09f-425e-9bf0-d9a95365d14b,javaHome=C:\Users\Administrator\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.8.8-hotspot,javaVersion=21,javaVendor=Eclipse Adoptium,daemonRegistryDir=C:\Users\Administrator\.gradle\daemon,pid=22772,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2048m,-Dfile.encoding=UTF-8,-Duser.country=CN,-Duser.language=zh,-Duser.variant]} however its context does not match the desired criteria.
+At least one daemon option is different.
+Wanted: DaemonRequestContext{jvmCriteria=C:\Users\Administrator\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.8.8-hotspot (no JDK specified, using current Java home), daemonOpts=[-XX:MaxMetaspaceSize=384m, -XX:+HeapDumpOnOutOfMemoryError, -Xms256m, -Xmx512m, -Dfile.encoding=UTF-8, -Duser.country=CN, -Duser.language=zh, -Duser.variant], applyInstrumentationAgent=true, nativeServicesMode=ENABLED, priority=NORMAL}
+Actual: DefaultDaemonContext[uid=7127ca8f-a09f-425e-9bf0-d9a95365d14b,javaHome=C:\Users\Administrator\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.8.8-hotspot,javaVersion=21,javaVendor=Eclipse Adoptium,daemonRegistryDir=C:\Users\Administrator\.gradle\daemon,pid=22772,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2048m,-Dfile.encoding=UTF-8,-Duser.country=CN,-Duser.language=zh,-Duser.variant]
+
+  Looking for a different daemon...
+The client will now receive all logging from the daemon (pid: 25808). The daemon log file: C:\Users\Administrator\.gradle\daemon\8.13\daemon-25808.out.log
+Starting 5th build in daemon [uptime: 12 mins 59.696 secs, performance: 100%, GC rate: 0.00/s, heap usage: 0% of 512 MiB, non-heap usage: 29% of 384 MiB]
+Using 16 worker leases.
+Not watching E:\doubao3\Open-AutoGLM-Android - final4_涓婁笅鏂?since the file system is not supported
+Watching the file system is configured to be enabled if available
+File system watching is active
+Starting Build
+Settings evaluated using settings file 'E:\doubao3\Open-AutoGLM-Android - final4_涓婁笅鏂嘰settings.gradle.kts'.
+Projects loaded. Root project using build file 'E:\doubao3\Open-AutoGLM-Android - final4_涓婁笅鏂嘰build.gradle.kts'.
+Included projects: [root project 'Open-AutoGLM-Android', project ':app']
+
+> Configure project :
+Evaluating root project 'Open-AutoGLM-Android' using build file 'E:\doubao3\Open-AutoGLM-Android - final4_涓婁笅鏂嘰build.gradle.kts'.
+Resolved plugin [id: 'com.android.application', version: '8.4.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '1.9.20', apply: false]
+
+> Configure project :app
+Evaluating project ':app' using build file 'E:\doubao3\Open-AutoGLM-Android - final4_涓婁笅鏂嘰app\build.gradle.kts'.
+Resolved plugin [id: 'com.android.application', version: '8.4.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '1.9.20']
+Resolved plugin [id: 'com.google.devtools.ksp', version: '1.9.20-1.0.14']
+WARNING: The option setting 'android.overridePathCheck=true' is experimental.
+The current default is 'false'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle81 variant
+All projects evaluated.
+Task name matched 'assembleDebug'
+Selected primary task 'assembleDebug' from project :
+WARNING: We recommend using a newer Android Gradle plugin to use compileSdk = 36
+
+This Android Gradle plugin (8.4.0) was tested up to compileSdk = 34.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compileSdk = 36.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compileSdk = 36 is available.
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=36
+to this project's gradle.properties.
+Tasks to be executed: [task ':app:preBuild', task ':app:preDebugBuild', task ':app:mergeDebugNativeDebugMetadata', task ':app:compileDebugAidl', task ':app:checkKotlinGradlePluginConfigurationErrors', task ':app:checkDebugAarMetadata', task ':app:generateDebugResValues', task ':app:mapDebugSourceSetPaths', task ':app:generateDebugResources', task ':app:mergeDebugResources', task ':app:packageDebugResources', task ':app:parseDebugLocalResources', task ':app:createDebugCompatibleScreenManifests', task ':app:extractDeepLinksDebug', task ':app:processDebugMainManifest', task ':app:processDebugManifest', task ':app:processDebugManifestForPackage', task ':app:processDebugResources', task ':app:kspDebugKotlin', task ':app:compileDebugKotlin', task ':app:javaPreCompileDebug', task ':app:compileDebugJavaWithJavac', task ':app:mergeDebugShaders', task ':app:compileDebugShaders', task ':app:generateDebugAssets', task ':app:mergeDebugAssets', task ':app:compressDebugAssets', task ':app:l8DexDesugarLibDebug', task ':app:processDebugJavaRes', task ':app:mergeDebugJavaResource', task ':app:checkDebugDuplicateClasses', task ':app:desugarDebugFileDependencies', task ':app:mergeDebugStartupProfile', task ':app:mergeExtDexDebug', task ':app:mergeLibDexDebug', task ':app:dexBuilderDebug', task ':app:mergeProjectDexDebug', task ':app:mergeDebugJniLibFolders', task ':app:mergeDebugNativeLibs', task ':app:stripDebugDebugSymbols', task ':app:validateSigningDebug', task ':app:writeDebugAppMetadata', task ':app:writeDebugSigningConfigVersions', task ':app:packageDebug', task ':app:createDebugApkListingFileRedirect', task ':app:assembleDebug']
+Tasks that were excluded: []
+Resolve mutations for :app:preBuild (Thread[#415,Execution worker,5,main]) started.
+:app:preBuild (Thread[#416,Execution worker Thread 2,5,main]) started.
+
+> Task :app:preBuild UP-TO-DATE
+Skipping task ':app:preBuild' as it has no actions.
+Resolve mutations for :app:preDebugBuild (Thread[#416,Execution worker Thread 2,5,main]) started.
+:app:preDebugBuild (Thread[#416,Execution worker Thread 2,5,main]) started.
+
+> Task :app:preDebugBuild UP-TO-DATE
+Skipping task ':app:preDebugBuild' as it has no actions.
+Resolve mutations for :app:mergeDebugNativeDebugMetadata (Thread[#414,included builds,5,main]) started.
+:app:mergeDebugNativeDebugMetadata (Thread[#414,included builds,5,main]) started.
+
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+Skipping task ':app:mergeDebugNativeDebugMetadata' as it has no source files and no previous output files.
+Resolve mutations for :app:compileDebugAidl (Thread[#414,included builds,5,main]) started.
+:app:compileDebugAidl (Thread[#414,included builds,5,main]) started.
+
+> Task :app:compileDebugAidl FAILED
+
+[Incubating] Problems report is available at: file:///E:/doubao3/Open-AutoGLM-Android%20-%20final4_%E4%B8%8A%E4%B8%8B%E6%96%87/build/reports/problems/problems-report.html
+.\gradlew : 
+所在位置 行:1 字符: 1
++ .\gradlew assembleDebug --info 2>&1 | Out-File -FilePath b
+uild_log.tx ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], R 
+   emoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugAidl'.
+> Could not resolve all dependencies for configuration ':app
+:debugCompileClasspath'.
+   > Configuration `:app:debugRuntimeClasspath` contains And
+roidX dependencies, but the `android.useAndroidX` property i
+s not enabled, which may cause runtime issues.
+     Set `android.useAndroidX=true` in the `gradle.propertie
+s` file and retry.
+     The following AndroidX dependencies are detected:
+     :app:debugRuntimeClasspath -> androidx.compose.ui:ui-to
+oling:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-tooling-android:1.7
+.2
+     :app:debugRuntimeClasspath -> androidx.activity:activit
+y-compose:1.8.2
+     :app:debugRuntimeClasspath -> androidx.activity:activit
+y-ktx:1.8.2
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+activity:activity:1.8.2
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+annotation:annotation:1.8.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+annotation:annotation:1.8.1 -> androidx.annotation:annotatio
+n-jvm:1.8.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+collection:collection:1.4.4
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+collection:collection:1.4.4 -> androidx.collection:collectio
+n-jvm:1.4.4
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.collection:collection-ktx:1.4.4
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2 -> androidx.core:core:1.13.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+annotation:annotation-experimental:1.4.1
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2 -> androidx.core:core:1.13.1 -> androidx.concurre
+nt:concurrent-futures:1.1.0
+     :app:debugRuntimeClasspath -> io.coil-kt:coil-compose:2
+.7.0 -> io.coil-kt:coil-compose-base:2.7.0 -> io.coil-kt:coi
+l-base:2.7.0 -> androidx.appcompat:appcompat-resources:1.6.1
+ -> androidx.vectordrawable:vectordrawable-animated:1.1.0 ->
+ androidx.interpolator:interpolator:1.0.0
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-runtime:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-runtime:2.8.3 -> androidx.lifecycle:life
+cycle-runtime-android:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+savedstate:savedstate:1.2.1 -> androidx.arch.core:core-commo
+n:2.2.0
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-runtime:2.8.3 -> androidx.lifecycle:life
+cycle-runtime-android:2.8.3 -> androidx.arch.core:core-runti
+me:2.2.0
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.navigation:navigation-runtim
+e-ktx:2.8.4 -> androidx.navigation:navigation-common-ktx:2.8
+.4 -> androidx.navigation:navigation-runtime:2.8.4 -> androi
+dx.navigation:navigation-common:2.8.4 -> androidx.lifecycle:
+lifecycle-common:2.8.3
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.navigation:navigation-runtim
+e-ktx:2.8.4 -> androidx.navigation:navigation-common-ktx:2.8
+.4 -> androidx.navigation:navigation-runtime:2.8.4 -> androi
+dx.navigation:navigation-common:2.8.4 -> androidx.lifecycle:
+lifecycle-common:2.8.3 -> androidx.lifecycle:lifecycle-commo
+n-jvm:2.8.3
+     :app:debugRuntimeClasspath -> androidx.compose.material
+3:material3:1.2.0 -> androidx.compose.material3:material3-an
+droid:1.2.0 -> androidx.lifecycle:lifecycle-common-java8:2.8
+.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+loader:loader:1.0.0 -> androidx.lifecycle:lifecycle-livedata
+:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-livedata-core:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.lifecycle:lifecycle-livedata-core-kt
+x:2.8.3
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2 -> androidx.emoji2:emoji2:1.3.0 -> androidx.lifec
+ycle:lifecycle-process:2.8.3
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2 -> androidx.emoji2:emoji2:1.3.0 -> androidx.start
+up:startup-runtime:1.1.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+activity:activity:1.8.2 -> androidx.tracing:tracing:1.0.0
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-runtime:2.8.3 -> androidx.lifecycle:life
+cycle-runtime-android:2.8.3 -> androidx.lifecycle:lifecycle-
+runtime-compose:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-runtime:2.8.3 -> androidx.lifecycle:life
+cycle-runtime-android:2.8.3 -> androidx.lifecycle:lifecycle-
+runtime-compose:2.8.3 -> androidx.lifecycle:lifecycle-runtim
+e-compose-android:2.8.3
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.compose.runtime:runtime:1.7.
+2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.runtime:runtime-android:1
+.7.2
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.compose.runtime:runtime-save
+able:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.runtime:runtime-saveable-
+android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.lifecycle:lifecy
+cle-runtime-ktx:2.8.3
+     :app:debugRuntimeClasspath -> androidx.lifecycle:lifecy
+cle-runtime-ktx:2.8.3 -> androidx.lifecycle:lifecycle-runtim
+e-ktx-android:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-viewmodel:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-viewmodel:2.8.3 -> androidx.lifecycle:li
+fecycle-viewmodel-android:2.8.3
+     :app:debugRuntimeClasspath -> androidx.lifecycle:lifecy
+cle-viewmodel-compose:2.8.3
+     :app:debugRuntimeClasspath -> androidx.lifecycle:lifecy
+cle-viewmodel-compose:2.8.3 -> androidx.lifecycle:lifecycle-
+viewmodel-compose-android:2.8.3
+     :app:debugRuntimeClasspath -> androidx.compose.ui:ui:1.
+7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-android:1.7.2 -> an
+droidx.autofill:autofill:1.0.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-geometry:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-geometry-android:1.
+7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-util:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-util-android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose.ui:ui-gr
+aphics:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-graphics-android:1.
+7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-unit:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-unit-android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose.ui:ui-te
+st-manifest:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-text:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-text-android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2 -> androidx.emoji2:emoji2:1.3.0
+     :app:debugRuntimeClasspath -> androidx.compose.ui:ui-to
+oling-preview:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-tooling-preview-and
+roid:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-tooling-data:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-tooling-data-androi
+d:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-graphics-android:1.
+7.2 -> androidx.graphics:graphics-path:1.0.1
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.ui:ui-android:1.7.2 -> an
+droidx.customview:customview-poolingcontainer:1.0.0
+     :app:debugRuntimeClasspath -> androidx.core:core-ktx:1.
+13.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+profileinstaller:profileinstaller:1.3.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.savedstate:savedstate-ktx:1.2.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+savedstate:savedstate:1.2.1
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation:1.7
+.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.compose.animation:animation:
+1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.animation:animation-andro
+id:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.animation:animation-core:
+1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.animation:animation-core-
+android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.compose.foundation:foundatio
+n-layout:1.7.2
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-lay
+out-android:1.7.2
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+lifecycle:lifecycle-viewmodel-savedstate:2.8.3
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.lifecycle:lifecycle-viewmodel-ktx:2.
+8.3
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.foundation:foundation-and
+roid:1.7.2 -> androidx.core:core:1.13.1 -> androidx.versione
+dparcelable:versionedparcelable:1.1.1
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material:1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material-android
+:1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material-icons-c
+ore:1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material-icons-c
+ore-android:1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose.material
+:material-icons-extended:1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material-icons-e
+xtended-android:1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material-ripple:
+1.6.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01 -> androidx.compose.material:material-ripple-
+android:1.6.0
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+loader:loader:1.0.0
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+viewpager:viewpager:1.0.0
+     :app:debugRuntimeClasspath -> androidx.fragment:fragmen
+t-ktx:1.6.1 -> androidx.fragment:fragment:1.6.1 -> androidx.
+viewpager:viewpager:1.0.0 -> androidx.customview:customview:
+1.0.0
+     :app:debugRuntimeClasspath -> androidx.compose.material
+3:material3:1.2.0
+     :app:debugRuntimeClasspath -> androidx.compose.material
+3:material3:1.2.0 -> androidx.compose.material3:material3-an
+droid:1.2.0
+     :app:debugRuntimeClasspath -> androidx.compose:compose-
+bom:2023.10.01
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.navigation:navigation-common
+-ktx:2.8.4 -> androidx.navigation:navigation-runtime:2.8.4 -
+> androidx.navigation:navigation-common:2.8.4 -> androidx.na
+vigation:navigation-runtime-ktx:2.8.4
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.navigation:navigation-runtim
+e-ktx:2.8.4 -> androidx.navigation:navigation-runtime:2.8.4 
+-> androidx.navigation:navigation-common:2.8.4 -> androidx.n
+avigation:navigation-common-ktx:2.8.4
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.navigation:navigation-runtim
+e-ktx:2.8.4 -> androidx.navigation:navigation-common-ktx:2.8
+.4 -> androidx.navigation:navigation-runtime:2.8.4 -> androi
+dx.navigation:navigation-common:2.8.4
+     :app:debugRuntimeClasspath -> androidx.navigation:navig
+ation-compose:2.8.4 -> androidx.navigation:navigation-runtim
+e-ktx:2.8.4 -> androidx.navigation:navigation-common-ktx:2.8
+.4 -> androidx.navigation:navigation-common:2.8.4 -> android
+x.navigation:navigation-runtime:2.8.4
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore-preferen
+ces-core:1.1.1 -> androidx.datastore:datastore-preferences-c
+ore-jvm:1.1.1 -> androidx.datastore:datastore-core:1.1.1 -> 
+androidx.datastore:datastore-core-android:1.1.1 -> androidx.
+datastore:datastore-core-okio:1.1.1 -> androidx.datastore:da
+tastore-core-okio-jvm:1.1.1 -> androidx.datastore:datastore:
+1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore-preferen
+ces-core:1.1.1 -> androidx.datastore:datastore-preferences-c
+ore-jvm:1.1.1 -> androidx.datastore:datastore-core:1.1.1 -> 
+androidx.datastore:datastore-core-android:1.1.1 -> androidx.
+datastore:datastore-core-okio:1.1.1 -> androidx.datastore:da
+tastore-core-okio-jvm:1.1.1 -> androidx.datastore:datastore:
+1.1.1 -> androidx.datastore:datastore-android:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore:1.1.1 ->
+ androidx.datastore:datastore-android:1.1.1 -> androidx.data
+store:datastore-preferences-core:1.1.1 -> androidx.datastore
+:datastore-preferences-core-jvm:1.1.1 -> androidx.datastore:
+datastore-core-okio:1.1.1 -> androidx.datastore:datastore-co
+re-okio-jvm:1.1.1 -> androidx.datastore:datastore-core:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore:1.1.1 ->
+ androidx.datastore:datastore-android:1.1.1 -> androidx.data
+store:datastore-preferences-core:1.1.1 -> androidx.datastore
+:datastore-preferences-core-jvm:1.1.1 -> androidx.datastore:
+datastore-core-okio:1.1.1 -> androidx.datastore:datastore-co
+re-okio-jvm:1.1.1 -> androidx.datastore:datastore-core:1.1.1
+ -> androidx.datastore:datastore-core-android:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore:1.1.1 ->
+ androidx.datastore:datastore-android:1.1.1 -> androidx.data
+store:datastore-preferences-core:1.1.1 -> androidx.datastore
+:datastore-preferences-core-jvm:1.1.1 -> androidx.datastore:
+datastore-core:1.1.1 -> androidx.datastore:datastore-core-an
+droid:1.1.1 -> androidx.datastore:datastore-core-okio:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore:1.1.1 ->
+ androidx.datastore:datastore-android:1.1.1 -> androidx.data
+store:datastore-preferences-core:1.1.1 -> androidx.datastore
+:datastore-preferences-core-jvm:1.1.1 -> androidx.datastore:
+datastore-core:1.1.1 -> androidx.datastore:datastore-core-an
+droid:1.1.1 -> androidx.datastore:datastore-core-okio:1.1.1 
+-> androidx.datastore:datastore-core-okio-jvm:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore:1.1.1 ->
+ androidx.datastore:datastore-android:1.1.1 -> androidx.data
+store:datastore-core:1.1.1 -> androidx.datastore:datastore-c
+ore-android:1.1.1 -> androidx.datastore:datastore-core-okio:
+1.1.1 -> androidx.datastore:datastore-core-okio-jvm:1.1.1 ->
+ androidx.datastore:datastore-preferences-core:1.1.1
+     :app:debugRuntimeClasspath -> androidx.datastore:datast
+ore-preferences:1.1.1 -> androidx.datastore:datastore-prefer
+ences-android:1.1.1 -> androidx.datastore:datastore:1.1.1 ->
+ androidx.datastore:datastore-android:1.1.1 -> androidx.data
+store:datastore-core:1.1.1 -> androidx.datastore:datastore-c
+ore-android:1.1.1 -> androidx.datastore:datastore-core-okio:
+1.1.1 -> androidx.datastore:datastore-core-okio-jvm:1.1.1 ->
+ androidx.datastore:datastore-preferences-core:1.1.1 -> andr
+oidx.datastore:datastore-preferences-core-jvm:1.1.1
+     :app:debugRuntimeClasspath -> androidx.room:room-ktx:2.
+6.1
+     :app:debugRuntimeClasspath -> androidx.room:room-runtim
+e:2.6.1 -> androidx.room:room-common:2.6.1
+     :app:debugRuntimeClasspath -> androidx.room:room-runtim
+e:2.6.1
+     :app:debugRuntimeClasspath -> androidx.room:room-runtim
+e:2.6.1 -> androidx.sqlite:sqlite:2.4.0
+     :app:debugRuntimeClasspath -> androidx.room:room-runtim
+e:2.6.1 -> androidx.sqlite:sqlite-framework:2.4.0
+     :app:debugRuntimeClasspath -> io.coil-kt:coil-compose:2
+.7.0 -> io.coil-kt:coil-compose-base:2.7.0 -> io.coil-kt:coi
+l-base:2.7.0 -> androidx.appcompat:appcompat-resources:1.6.1
+     :app:debugRuntimeClasspath -> io.coil-kt:coil-compose:2
+.7.0 -> io.coil-kt:coil-compose-base:2.7.0 -> io.coil-kt:coi
+l-base:2.7.0 -> androidx.appcompat:appcompat-resources:1.6.1
+ -> androidx.vectordrawable:vectordrawable:1.1.0
+     :app:debugRuntimeClasspath -> io.coil-kt:coil-compose:2
+.7.0 -> io.coil-kt:coil-compose-base:2.7.0 -> io.coil-kt:coi
+l-base:2.7.0 -> androidx.appcompat:appcompat-resources:1.6.1
+ -> androidx.vectordrawable:vectordrawable-animated:1.1.0
+     :app:debugRuntimeClasspath -> io.coil-kt:coil-compose:2
+.7.0 -> io.coil-kt:coil-compose-base:2.7.0 -> io.coil-kt:coi
+l-base:2.7.0 -> androidx.exifinterface:exifinterface:1.3.7
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+
+BUILD FAILED in 1s
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+1 actionable task: 1 executed
+Some of the file system contents retained in the virtual file system are on file systems that Gradle doesn't support watching. The relevant state was discarded to ensure changes to these locations are properly detected. You can override this by explicitly enabling file system watching.
+Watched directory hierarchies: []

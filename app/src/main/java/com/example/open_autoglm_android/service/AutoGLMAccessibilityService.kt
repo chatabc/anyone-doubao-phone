@@ -7,11 +7,13 @@ import android.accessibilityservice.GestureDescription
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -824,8 +826,8 @@ class AutoGLMAccessibilityService : AccessibilityService() {
     /**
      * 挂起函数版本的截图方法
      */
-    suspend fun takeScreenshotSuspend(): Bitmap? = suspendCancellableCoroutine {
-        takeScreenshot { continuation.resume(it) }
+    suspend fun takeScreenshotSuspend(): Bitmap? = suspendCancellableCoroutine { cont ->
+        takeScreenshot { cont.resume(it) }
     }
 
     /**
@@ -953,7 +955,7 @@ class AutoGLMAccessibilityService : AccessibilityService() {
             // 执行手势并等待结果
             var gestureSuccess = false
             try {
-                gestureSuccess = dispatchGesture(gesture, object : GestureDescription.StrokeResultCallback() {
+                gestureSuccess = dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
                     override fun onCompleted(gestureDescription: GestureDescription?) {
                         super.onCompleted(gestureDescription)
                         Log.d(TAG, "✅ 手势执行成功：onCompleted")
@@ -1045,7 +1047,7 @@ class AutoGLMAccessibilityService : AccessibilityService() {
             
             var swipeSuccess = false
             try {
-                swipeSuccess = dispatchGesture(gesture, object : GestureDescription.StrokeResultCallback() {
+                swipeSuccess = dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
                     override fun onCompleted(gestureDescription: GestureDescription?) {
                         super.onCompleted(gestureDescription)
                         Log.d(TAG, "✅ 滑动手势执行成功：onCompleted")
@@ -1134,7 +1136,7 @@ class AutoGLMAccessibilityService : AccessibilityService() {
             
             var longPressSuccess = false
             try {
-                longPressSuccess = dispatchGesture(gesture, object : GestureDescription.StrokeResultCallback() {
+                longPressSuccess = dispatchGesture(gesture, object : AccessibilityService.GestureResultCallback() {
                     override fun onCompleted(gestureDescription: GestureDescription?) {
                         super.onCompleted(gestureDescription)
                         Log.d(TAG, "✅ 长按手势执行成功：onCompleted")
@@ -1212,6 +1214,33 @@ class AutoGLMAccessibilityService : AccessibilityService() {
             performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
         } catch (e: Exception) {
             Log.e(TAG, "执行Home操作失败：${e.message}", e)
+        }
+    }
+    
+    /**
+     * 启动应用
+     */
+    fun launchApp(appName: String): Boolean {
+        return try {
+            Log.d(TAG, "📱 启动应用：$appName")
+            val packageName = AppRegistry.getPackageName(appName)
+            if (packageName.isNullOrEmpty()) {
+                Log.e(TAG, "找不到应用：$appName")
+                return false
+            }
+            val pm = packageManager
+            val intent = pm.getLaunchIntentForPackage(packageName)
+            if (intent != null) {
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                true
+            } else {
+                Log.e(TAG, "无法启动应用：$appName (包名：$packageName)")
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "启动应用失败：${e.message}", e)
+            false
         }
     }
     
